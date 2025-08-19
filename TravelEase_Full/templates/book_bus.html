@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4 animate-fade-in">
+    <h2 class="mb-4 text-center text-primary fw-bold">Find Your Perfect Bus Journey</h2>
+    
+    <div class="card shadow-lg mb-5 animate-slide-up">
+        <div class="card-header bg-gradient-primary text-white py-3">
+            <h4 class="mb-0"><i class="fas fa-bus me-2"></i>Search Buses</h4>
+        </div>
+        <div class="card-body">
+            <form method="post" class="mb-4">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">From:</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-primary text-white"><i class="fas fa-map-marker-alt"></i></span>
+                            <input type="text" class="form-control" name="from_city" 
+                                   value="{{ search_params.from_city if search_params }}" required
+                                   placeholder="Departure city">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">To:</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-primary text-white"><i class="fas fa-map-marker-alt"></i></span>
+                            <input type="text" class="form-control" name="to_city" 
+                                   value="{{ search_params.to_city if search_params }}" required
+                                   placeholder="Destination city">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Date:</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-primary text-white"><i class="far fa-calendar-alt"></i></span>
+                            <input type="date" class="form-control" name="travel_date" 
+                                   value="{{ search_params.travel_date if search_params }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary btn-gradient w-100 py-2">
+                            <i class="fas fa-search me-2"></i> Search Buses
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if buses and search_params %}
+    <div class="card shadow-lg animate-slide-up delay-1">
+        <div class="card-header bg-gradient-primary text-white py-3">
+            <h4 class="mb-0">
+                <i class="fas fa-bus me-2"></i>
+                Available Buses from {{ search_params.from_city }} to {{ search_params.to_city }}
+                <span class="badge bg-white text-primary float-end">{{ buses|length }} options</span>
+            </h4>
+        </div>
+        <div class="card-body p-0">
+            <div class="list-group list-group-flush">
+                {% for bus in buses %}
+                <form method="post" class="list-group-item animate-fade-in delay-{{ loop.index + 1 }} border-bottom">
+                    <input type="hidden" name="confirm_booking" value="true">
+                    <input type="hidden" name="booking_type" value="bus">
+                    <input type="hidden" name="service_name" value="{{ bus.name }}">
+                    <input type="hidden" name="from_location" value="{{ search_params.from_city }}">
+                    <input type="hidden" name="to_location" value="{{ search_params.to_city }}">
+                    <input type="hidden" name="departure_date" value="{{ search_params.travel_date }}">
+                    <input type="hidden" name="price" value="{{ bus.price }}">
+                    
+                    <div class="d-flex justify-content-between align-items-center p-3">
+                        <div class="d-flex align-items-center">
+                            <div class="me-4 text-center">
+                                <div class="bg-primary bg-opacity-10 p-3 rounded-circle">
+                                    <i class="fas fa-bus fs-3 text-primary"></i>
+                                </div>
+                                <small class="text-muted d-block mt-1">{{ bus.type if bus.type else 'Standard' }}</small>
+                            </div>
+                            <div>
+                                <h5 class="mb-1 fw-bold">{{ bus.name }}</h5>
+                                <div class="d-flex text-muted mb-2">
+                                    <span class="me-3"><i class="fas fa-clock me-1"></i> {{ bus.time }}</span>
+                                    <span><i class="fas fa-calendar-day me-1"></i> {{ search_params.travel_date }}</span>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <span class="badge bg-success bg-opacity-10 text-success me-2">
+                                        <i class="fas fa-check-circle me-1"></i> Available
+                                    </span>
+                                    <span class="badge bg-info bg-opacity-10 text-info">
+                                        <i class="fas fa-chair me-1"></i> 40 seats
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <h4 class="mb-2 text-success fw-bold">{{ bus.price }}</h4>
+                            <button type="submit" class="btn btn-success btn-gradient px-4 py-2">
+                                <i class="fas fa-ticket-alt me-2"></i> Book Now
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    /* Animation styles */
+    .animate-fade-in {
+        animation: fadeIn 0.5s ease-in-out;
+    }
+    
+    .animate-slide-up {
+        animation: slideUp 0.5s ease-out;
+    }
+    
+    .delay-1 {
+        animation-delay: 0.1s;
+    }
+    
+    .delay-2 {
+        animation-delay: 0.2s;
+    }
+    
+    .delay-3 {
+        animation-delay: 0.3s;
+    }
+    
+    .delay-4 {
+        animation-delay: 0.4s;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    @keyframes slideUp {
+        from { 
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to { 
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Gradient button effect */
+    .btn-gradient {
+        background-image: linear-gradient(to right, #4e54c8, #8f94fb);
+        border: none;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-gradient:hover {
+        background-image: linear-gradient(to right, #3a3f9e, #6a6fc7);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .bg-gradient-primary {
+        background-image: linear-gradient(to right, #4e54c8, #8f94fb);
+    }
+    
+    /* Card hover effect */
+    .card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    
+    /* List item hover effect */
+    .list-group-item:hover {
+        background-color: #f8f9fa;
+        transform: scale(1.01);
+        transition: all 0.2s ease;
+    }
+</style>
+
+<script>
+    // Add animation on scroll
+    document.addEventListener('DOMContentLoaded', function() {
+        const animatedElements = document.querySelectorAll('.animate-fade-in, .animate-slide-up');
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = 1;
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+        
+        animatedElements.forEach(el => {
+            el.style.opacity = 0;
+            if (el.classList.contains('animate-slide-up')) {
+                el.style.transform = 'translateY(20px)';
+            }
+            observer.observe(el);
+        });
+    });
+</script>
+{% endblock %}

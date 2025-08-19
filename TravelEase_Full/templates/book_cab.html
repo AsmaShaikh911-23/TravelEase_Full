@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4 animate-fade-in">
+    <h2 class="mb-4 text-center text-primary fw-bold">Book Your Perfect Ride</h2>
+    
+    <div class="card shadow-lg mb-5 animate-slide-up">
+        <div class="card-header bg-gradient-primary text-white py-3">
+            <h4 class="mb-0"><i class="fas fa-car me-2"></i>Find Your Cab</h4>
+        </div>
+        <div class="card-body">
+            <form method="post" class="mb-4">
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <label class="form-label fw-bold">From:</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-primary text-white"><i class="fas fa-map-marker-alt"></i></span>
+                            <input type="text" class="form-control" name="from_location" 
+                                   value="{{ search_params.from_location if search_params }}" required
+                                   placeholder="Pickup location">
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label fw-bold">To:</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-primary text-white"><i class="fas fa-flag-checkered"></i></span>
+                            <input type="text" class="form-control" name="to_location" 
+                                   value="{{ search_params.to_location if search_params }}" required
+                                   placeholder="Drop location">
+                        </div>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary btn-gradient w-100 py-2">
+                            <i class="fas fa-search me-2"></i> Find Cabs
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if cabs and search_params %}
+    <div class="card shadow-lg animate-slide-up delay-1">
+        <div class="card-header bg-gradient-primary text-white py-3">
+            <h4 class="mb-0">
+                <i class="fas fa-car me-2"></i>
+                Available Cabs from {{ search_params.from_location }} to {{ search_params.to_location }}
+                <span class="badge bg-white text-primary float-end">{{ cabs|length }} options</span>
+            </h4>
+        </div>
+        <div class="card-body p-0">
+            <div class="list-group list-group-flush">
+                {% for cab in cabs %}
+                <form method="post" class="list-group-item animate-fade-in delay-{{ loop.index + 1 }} border-bottom">
+                    <input type="hidden" name="confirm_booking" value="true">
+                    <input type="hidden" name="booking_type" value="cab">
+                    <input type="hidden" name="service_name" value="{{ cab.type }} ({{ cab.provider }})">
+                    <input type="hidden" name="from_location" value="{{ search_params.from_location }}">
+                    <input type="hidden" name="to_location" value="{{ search_params.to_location }}">
+                    <input type="hidden" name="price" value="{{ cab.price }}">
+                    
+                    <div class="d-flex justify-content-between align-items-center p-3">
+                        <div class="d-flex align-items-center">
+                            <div class="me-4 text-center">
+                                <div class="bg-primary bg-opacity-10 p-3 rounded-circle">
+                                    <i class="fas fa-car fs-3 text-primary"></i>
+                                </div>
+                                <small class="text-muted d-block mt-1">{{ cab.type }}</small>
+                            </div>
+                            <div>
+                                <h5 class="mb-1 fw-bold">{{ cab.type }} <span class="text-muted">({{ cab.provider }})</span></h5>
+                                <div class="d-flex text-muted mb-2">
+                                    <span class="me-3"><i class="fas fa-route me-1"></i> {{ search_params.from_location }} to {{ search_params.to_location }}</span>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <span class="badge bg-success bg-opacity-10 text-success me-2">
+                                        <i class="fas fa-check-circle me-1"></i> Available
+                                    </span>
+                                    <span class="badge bg-info bg-opacity-10 text-info">
+                                        <i class="fas fa-user-friends me-1"></i> {{ cab.capacity if cab.capacity else '4' }} seats
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <h4 class="mb-2 text-success fw-bold">{{ cab.price }}</h4>
+                            <button type="submit" class="btn btn-success btn-gradient px-4 py-2">
+                                <i class="fas fa-car me-2"></i> Book Now
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    /* Animation styles */
+    .animate-fade-in {
+        animation: fadeIn 0.5s ease-in-out;
+    }
+    
+    .animate-slide-up {
+        animation: slideUp 0.5s ease-out;
+    }
+    
+    .delay-1 {
+        animation-delay: 0.1s;
+    }
+    
+    .delay-2 {
+        animation-delay: 0.2s;
+    }
+    
+    .delay-3 {
+        animation-delay: 0.3s;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    @keyframes slideUp {
+        from { 
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to { 
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Gradient button effect */
+    .btn-gradient {
+        background-image: linear-gradient(to right, #4e54c8, #8f94fb);
+        border: none;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-gradient:hover {
+        background-image: linear-gradient(to right, #3a3f9e, #6a6fc7);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .bg-gradient-primary {
+        background-image: linear-gradient(to right, #4e54c8, #8f94fb);
+    }
+    
+    /* Card hover effect */
+    .card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    
+    /* List item hover effect */
+    .list-group-item:hover {
+        background-color: #f8f9fa;
+        transform: scale(1.01);
+        transition: all 0.2s ease;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .col-md-5, .col-md-2 {
+            width: 100%;
+        }
+        
+        .d-flex.justify-content-between {
+            flex-direction: column;
+        }
+        
+        .text-end {
+            text-align: left !important;
+            margin-top: 1rem;
+        }
+    }
+</style>
+
+<script>
+    // Add animation on scroll
+    document.addEventListener('DOMContentLoaded', function() {
+        const animatedElements = document.querySelectorAll('.animate-fade-in, .animate-slide-up');
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = 1;
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+        
+        animatedElements.forEach(el => {
+            el.style.opacity = 0;
+            if (el.classList.contains('animate-slide-up')) {
+                el.style.transform = 'translateY(20px)';
+            }
+            observer.observe(el);
+        });
+        
+        // Add pulse animation to search button after page load
+        const searchBtn = document.querySelector('button[type="submit"]');
+        if (searchBtn) {
+            setTimeout(() => {
+                searchBtn.classList.add('animate-pulse');
+            }, 1000);
+        }
+    });
+</script>
+{% endblock %}

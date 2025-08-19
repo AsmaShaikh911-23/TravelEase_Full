@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4 text-center animate__animated animate__fadeInDown">Book Your Train Journey</h2>
+    
+    <form method="post" class="mb-4 animate__animated animate__fadeIn">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">From:</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-map-marker-alt"></i></span>
+                    <input type="text" class="form-control" name="from_city" 
+                           value="{{ search_params.from_city if search_params }}" required
+                           placeholder="Departure city">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">To:</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-map-marker-alt"></i></span>
+                    <input type="text" class="form-control" name="to_city" 
+                           value="{{ search_params.to_city if search_params }}" required
+                           placeholder="Destination city">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Date:</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="far fa-calendar-alt"></i></span>
+                    <input type="date" class="form-control" name="travel_date" 
+                           value="{{ search_params.travel_date if search_params }}" required>
+                </div>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100 py-2 search-btn">
+                    <i class="fas fa-search me-2"></i> Search Trains
+                </button>
+            </div>
+        </div>
+    </form>
+
+    {% if trains and search_params %}
+    <div class="card shadow-lg animate__animated animate__fadeInUp">
+        <div class="card-header bg-primary text-white position-relative">
+            <div class="train-icon">
+                <i class="fas fa-train"></i>
+            </div>
+            <h4 class="mb-0 text-center">Available Trains from {{ search_params.from_city }} to {{ search_params.to_city }}</h4>
+            <div class="travel-date-badge">
+                <span class="badge bg-light text-dark">
+                    <i class="far fa-calendar-alt me-1"></i> {{ search_params.travel_date }}
+                </span>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="list-group list-group-flush">
+                {% for train in trains %}
+                <form method="post" class="list-group-item train-card animate__animated animate__fadeIn" style="animation-delay: {{ loop.index * 0.1 }}s;">
+                    <input type="hidden" name="confirm_booking" value="true">
+                    <input type="hidden" name="booking_type" value="train">
+                    <input type="hidden" name="service_name" value="{{ train.name }}">
+                    <input type="hidden" name="from_location" value="{{ search_params.from_city }}">
+                    <input type="hidden" name="to_location" value="{{ search_params.to_city }}">
+                    <input type="hidden" name="departure_date" value="{{ search_params.travel_date }}">
+                    <input type="hidden" name="price" value="{{ train.price }}">
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="train-info">
+                            <div class="d-flex align-items-center mb-2">
+                                <h5 class="mb-0 me-3">{{ train.name }}</h5>
+                                <span class="badge bg-secondary">#{{ train.number }}</span>
+                            </div>
+                            
+                            <div class="route-info mb-2">
+                                <span class="from-station">{{ search_params.from_city }}</span>
+                                <span class="route-line"><i class="fas fa-arrow-right mx-2"></i></span>
+                                <span class="to-station">{{ search_params.to_city }}</span>
+                            </div>
+                            
+                            <div class="train-timings">
+                                <span class="badge bg-light text-dark me-2">
+                                    <i class="far fa-clock me-1"></i> {{ train.departure_time }}
+                                </span>
+                                <span class="badge bg-light text-dark">
+                                    <i class="fas fa-clock me-1"></i> {{ train.duration }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="price-and-book text-end">
+                            <div class="price mb-2">
+                                <span class="text-muted small">Starting from</span>
+                                <h4 class="text-success mb-0">{{ train.price }}</h4>
+                            </div>
+                            <button type="submit" class="btn btn-success book-btn">
+                                <i class="fas fa-ticket-alt me-2"></i> Book Now
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    /* Custom Styles */
+    .train-icon {
+        position: absolute;
+        left: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 1.5rem;
+    }
+    
+    .travel-date-badge {
+        position: absolute;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+    
+    .train-card {
+        transition: all 0.3s ease;
+        border-left: 4px solid transparent;
+    }
+    
+    .train-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        border-left: 4px solid #0d6efd;
+        background-color: #f8f9fa;
+    }
+    
+    .route-info {
+        display: flex;
+        align-items: center;
+        color: #6c757d;
+    }
+    
+    .route-line {
+        color: #0d6efd;
+    }
+    
+    .search-btn {
+        transition: all 0.3s ease;
+        font-weight: 500;
+    }
+    
+    .search-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(13, 110, 253, 0.3);
+    }
+    
+    .book-btn {
+        transition: all 0.3s ease;
+        font-weight: 500;
+        min-width: 120px;
+    }
+    
+    .book-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(25, 135, 84, 0.3);
+    }
+    
+    .card-header {
+        padding: 1.5rem;
+    }
+    
+    .train-info {
+        padding-right: 1rem;
+    }
+    
+    @media (max-width: 768px) {
+        .train-card .d-flex {
+            flex-direction: column;
+        }
+        
+        .price-and-book {
+            margin-top: 1rem;
+            text-align: left !important;
+            width: 100%;
+        }
+        
+        .train-icon, .travel-date-badge {
+            display: none;
+        }
+    }
+</style>
+
+<!-- Include Animate.css for animations -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+
+<!-- Include Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<script>
+    // Add some interactive animations
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add hover effect to train cards
+        const trainCards = document.querySelectorAll('.train-card');
+        trainCards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.classList.add('animate__pulse');
+            });
+            card.addEventListener('mouseleave', function() {
+                this.classList.remove('animate__pulse');
+            });
+        });
+        
+        // Add click effect to search button
+        const searchBtn = document.querySelector('.search-btn');
+        if (searchBtn) {
+            searchBtn.addEventListener('click', function() {
+                this.classList.add('animate__rubberBand');
+                setTimeout(() => {
+                    this.classList.remove('animate__rubberBand');
+                }, 1000);
+            });
+        }
+        
+        // Add click effect to book buttons
+        const bookBtns = document.querySelectorAll('.book-btn');
+        bookBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.classList.add('animate__heartBeat');
+                setTimeout(() => {
+                    this.classList.remove('animate__heartBeat');
+                }, 1000);
+            });
+        });
+    });
+</script>
+{% endblock %}

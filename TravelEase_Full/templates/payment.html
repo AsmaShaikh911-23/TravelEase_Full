@@ -1,0 +1,310 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0 animate__animated animate__fadeIn">
+                <div class="card-header bg-primary text-white py-3" style="border-radius: 8px 8px 0 0;">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0"><i class="fas fa-lock me-2"></i> Secure Payment</h3>
+                        <div class="payment-icons">
+                            <i class="fab fa-cc-visa fa-2x me-2"></i>
+                            <i class="fab fa-cc-mastercard fa-2x me-2"></i>
+                            <i class="fab fa-cc-amex fa-2x me-2"></i>
+                            <i class="fab fa-cc-razorpay fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Animated progress steps -->
+                    <div class="steps-progress mb-4">
+                        <div class="steps">
+                            <div class="step completed animate__animated animate__bounceIn">
+                                <div class="step-icon"><i class="fas fa-check"></i></div>
+                                <span class="step-text">Booking</span>
+                            </div>
+                            <div class="step completed animate__animated animate__bounceIn animate__delay-1s">
+                                <div class="step-icon"><i class="fas fa-check"></i></div>
+                                <span class="step-text">Details</span>
+                            </div>
+                            <div class="step active animate__animated animate__pulse animate__infinite">
+                                <div class="step-icon">3</div>
+                                <span class="step-text">Payment</span>
+                            </div>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: 100%"></div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info animate__animated animate__fadeInLeft">
+                        <h5 class="alert-heading"><i class="fas fa-receipt me-2"></i> Booking Summary</h5>
+                        <hr>
+                        <p><strong><i class="fas fa-concierge-bell me-2"></i> Service:</strong> {{ booking_type|capitalize }} - {{ service_name }}</p>
+                        <p><strong><i class="fas fa-rupee-sign me-2"></i> Amount:</strong> {{ price }}</p>
+                        <p><strong><i class="fas fa-user me-2"></i> Name:</strong> {{ user_name }}</p>
+                    </div>
+
+                    <form id="payment-form" method="POST" action="{{ url_for('payment_success') }}">
+                        <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id">
+                        <input type="hidden" name="razorpay_order_id" value="{{ order.id }}">
+                        <input type="hidden" name="razorpay_signature" id="razorpay_signature">
+                        
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="button" id="rzp-button" class="btn btn-success btn-lg py-3 animate__animated animate__pulse animate__delay-2s animate__slower animate__infinite">
+                                <i class="fas fa-credit-card me-2"></i> Pay Now ₹{{ (order.amount/100)|round(2) }}
+                                <span class="payment-loader d-none"><i class="fas fa-spinner fa-spin ms-2"></i></span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-4 animate__animated animate__fadeIn animate__delay-1s">
+                        <small class="text-muted">
+                            <i class="fas fa-lock me-1"></i> Your payment is securely processed by Razorpay. 
+                            We don't store your card details.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confetti animation container -->
+<div id="confetti-container" class="confetti-container"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+<style>
+    .card {
+        border-radius: 10px;
+        overflow: hidden;
+        transition: transform 0.3s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .steps-progress {
+        position: relative;
+        margin-bottom: 30px;
+    }
+    
+    .steps {
+        display: flex;
+        justify-content: space-between;
+        position: relative;
+        z-index: 2;
+    }
+    
+    .step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .step-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #e9ecef;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 5px;
+        font-weight: bold;
+    }
+    
+    .step.completed .step-icon {
+        background: #28a745;
+        color: white;
+    }
+    
+    .step.active .step-icon {
+        background: #007bff;
+        color: white;
+        box-shadow: 0 0 0 5px rgba(0,123,255,0.2);
+    }
+    
+    .step-text {
+        font-size: 0.8rem;
+        color: #6c757d;
+    }
+    
+    .step.active .step-text {
+        color: #007bff;
+        font-weight: bold;
+    }
+    
+    .progress {
+        height: 4px;
+        background: #e9ecef;
+        position: absolute;
+        top: 20px;
+        left: 0;
+        right: 0;
+        z-index: 1;
+    }
+    
+    .payment-icons i {
+        opacity: 0.8;
+        transition: all 0.3s ease;
+    }
+    
+    .payment-icons i:hover {
+        opacity: 1;
+        transform: scale(1.1);
+    }
+    
+    .confetti-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 1000;
+    }
+    
+    #rzp-button {
+        position: relative;
+        overflow: hidden;
+        border: none;
+        font-weight: bold;
+        letter-spacing: 0.5px;
+        box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        transition: all 0.3s ease;
+    }
+    
+    #rzp-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+    }
+    
+    #rzp-button:active {
+        transform: translateY(1px);
+    }
+    
+    #rzp-button::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 5px;
+        height: 5px;
+        background: rgba(255, 255, 255, 0.5);
+        opacity: 0;
+        border-radius: 100%;
+        transform: scale(1, 1) translate(-50%);
+        transform-origin: 50% 50%;
+    }
+    
+    #rzp-button:focus:not(:active)::after {
+        animation: ripple 1s ease-out;
+    }
+    
+    @keyframes ripple {
+        0% {
+            transform: scale(0, 0);
+            opacity: 0.5;
+        }
+        100% {
+            transform: scale(20, 20);
+            opacity: 0;
+        }
+    }
+</style>
+
+<script>
+    const options = {
+        "key": "{{ key_id }}",
+        "amount": "{{ order.amount }}",
+        "currency": "INR",
+        "name": "TravelEase",
+        "description": "Booking Payment",
+        "image": "https://example.com/your_logo.jpg",
+        "order_id": "{{ order.id }}",
+        "handler": function(response) {
+            const button = document.getElementById('rzp-button');
+            const loader = document.querySelector('.payment-loader');
+            const form = document.getElementById('payment-form');
+            
+            button.disabled = true;
+            loader.classList.remove('d-none');
+            
+            // Verify payment with backend
+            fetch('/verify-payment', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_signature: response.razorpay_signature
+                })
+            })
+            .then(res => {
+                if (!res.ok) throw new Error('Network response was not ok');
+                return res.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    confetti({
+                        particleCount: 100,
+                        spread: 70,
+                        origin: { y: 0.6 }
+                    });
+                    
+                    document.getElementById('razorpay_payment_id').value = response.razorpay_payment_id;
+                    document.getElementById('razorpay_signature').value = response.razorpay_signature;
+                    form.submit();
+                } else {
+                    throw new Error(data.error || 'Payment verification failed');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                button.disabled = false;
+                loader.classList.add('d-none');
+                alert('Payment processing failed. Please try again or contact support.');
+            });
+        },
+        "prefill": {
+            "name": "{{ user_name }}",
+            "email": "",
+            "contact": ""
+        },
+        "notes": {
+            "address": "Razorpay Corporate Office"
+        },
+        "theme": {
+            "color": "#3399cc"
+        }
+    };
+
+    const rzp = new Razorpay(options);
+    
+    document.getElementById('rzp-button').onclick = function(e) {
+        this.classList.add('animate__animated', 'animate__bounce');
+        setTimeout(() => {
+            this.classList.remove('animate__animated', 'animate__bounce');
+        }, 1000);
+        rzp.open();
+        e.preventDefault();
+    }
+    
+    document.getElementById('rzp-button').addEventListener('mouseenter', function() {
+        this.classList.add('animate__animated', 'animate__pulse');
+    });
+    
+    document.getElementById('rzp-button').addEventListener('mouseleave', function() {
+        this.classList.remove('animate__animated', 'animate__pulse');
+    });
+</script>
+{% endblock %}

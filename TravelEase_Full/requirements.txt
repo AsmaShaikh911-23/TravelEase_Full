@@ -1,0 +1,8 @@
+Flask
+gunicorn
+mysql-connector-python
+python-dotenv
+
+google-generativeai
+flask-limiter
+requests

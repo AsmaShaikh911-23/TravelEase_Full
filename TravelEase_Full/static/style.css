@@ -1,0 +1,6 @@
+body {font-family: Arial, sans-serif; background: linear-gradient(120deg, #f6d365, #fda085); margin:0;}
+header {background:#ff5f6d; padding:10px; text-align:center; color:white;}
+nav a {color:white; margin:0 10px; text-decoration:none;}
+.btn {background:#ff5f6d; color:white; padding:10px 20px; text-decoration:none; border-radius:8px;}
+.card {background:white; padding:20px; border-radius:8px; text-align:center; box-shadow:0 4px 6px rgba(0,0,0,0.1); transition:0.3s;}
+.card:hover {transform:scale(1.05);}

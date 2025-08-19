@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4 text-center animate__animated animate__fadeInDown">Book Transport</h2>
+    <p class="text-center text-muted mb-5 animate__animated animate__fadeIn animate__delay-1s">Choose your preferred mode of transportation</p>
+    
+    <div class="row g-4">
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+            <a href="{{ url_for('book_flight') }}" class="card transport-card text-decoration-none h-100 animate__animated animate__fadeInLeft">
+                <div class="card-body text-center p-4">
+                    <div class="icon-wrapper mb-3">
+                        <i class="fas fa-plane fa-3x text-primary"></i>
+                    </div>
+                    <h5 class="card-title">Flights</h5>
+                    <p class="text-muted small">Book domestic & international flights</p>
+                    <div class="hover-content">
+                        <span class="badge bg-primary rounded-pill">Fastest</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+        
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+            <a href="{{ url_for('book_bus') }}" class="card transport-card text-decoration-none h-100 animate__animated animate__fadeInLeft animate__delay-1s">
+                <div class="card-body text-center p-4">
+                    <div class="icon-wrapper mb-3">
+                        <i class="fas fa-bus fa-3x text-primary"></i>
+                    </div>
+                    <h5 class="card-title">Buses</h5>
+                    <p class="text-muted small">Intercity & luxury bus services</p>
+                    <div class="hover-content">
+                        <span class="badge bg-success rounded-pill">Economical</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+        
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+            <a href="{{ url_for('book_train') }}" class="card transport-card text-decoration-none h-100 animate__animated animate__fadeInLeft animate__delay-2s">
+                <div class="card-body text-center p-4">
+                    <div class="icon-wrapper mb-3">
+                        <i class="fas fa-train fa-3x text-primary"></i>
+                    </div>
+                    <h5 class="card-title">Trains</h5>
+                    <p class="text-muted small">Railway bookings across India</p>
+                    <div class="hover-content">
+                        <span class="badge bg-warning rounded-pill text-dark">Scenic</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+        
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+            <a href="{{ url_for('book_cab') }}" class="card transport-card text-decoration-none h-100 animate__animated animate__fadeInLeft animate__delay-3s">
+                <div class="card-body text-center p-4">
+                    <div class="icon-wrapper mb-3">
+                        <i class="fas fa-taxi fa-3x text-primary"></i>
+                    </div>
+                    <h5 class="card-title">Cabs</h5>
+                    <p class="text-muted small">Local & outstation taxi services</p>
+                    <div class="hover-content">
+                        <span class="badge bg-info rounded-pill">Door-to-door</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+    
+    <div class="text-center mt-5 animate__animated animate__fadeIn animate__delay-4s">
+        <p class="text-muted">Need help choosing? <a href="#" class="text-primary">Compare options</a></p>
+    </div>
+</div>
+
+<style>
+.transport-card {
+    transition: all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+    border: 1px solid rgba(0,0,0,0.1);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    background: white;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.transport-card:hover {
+    transform: translateY(-10px) scale(1.02);
+    box-shadow: 0 15px 30px rgba(67, 97, 238, 0.2);
+    border-color: #4361ee;
+    z-index: 10;
+}
+
+.transport-card .card-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+    background: white;
+    border-radius: 10px;
+    height: 100%;
+    transition: all 0.3s ease;
+}
+
+.transport-card .card-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #212529;
+    margin-bottom: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.transport-card .text-muted {
+    font-size: 0.85rem;
+    transition: all 0.3s ease;
+}
+
+.icon-wrapper {
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(67, 97, 238, 0.1);
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+.transport-card:hover .icon-wrapper {
+    background: #4361ee;
+    transform: rotateY(180deg);
+}
+
+.transport-card:hover .icon-wrapper i {
+    color: white !important;
+}
+
+.hover-content {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.4s ease;
+    position: absolute;
+    bottom: 20px;
+}
+
+.transport-card:hover .hover-content {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.transport-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 1;
+    border-radius: 10px;
+}
+
+.transport-card:hover::after {
+    opacity: 0.1;
+}
+
+.transport-card:hover .card-title {
+    color: #4361ee;
+}
+
+.transport-card:hover .text-muted {
+    color: #6c757d !important;
+}
+
+/* Animation delays for responsive design */
+@media (max-width: 768px) {
+    .animate__delay-1s, .animate__delay-2s, .animate__delay-3s {
+        animation-delay: 0s !important;
+    }
+}
+</style>
+
+<!-- Include Animate.css for animations -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+<!-- Include Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+<script>
+// Add animation on scroll if cards aren't visible initially
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.transport-card');
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.visibility = 'visible';
+                entry.target.classList.add(entry.target.dataset.animation);
+            }
+        });
+    }, {threshold: 0.1});
+    
+    cards.forEach(card => {
+        card.style.visibility = 'hidden';
+        const animation = card.classList.contains('animate__fadeInLeft') ? 'animate__fadeInLeft' : '';
+        card.dataset.animation = animation;
+        observer.observe(card);
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4 animate__animated animate__fadeIn">
+    <h2 class="mb-4 text-center"><i class="fas fa-robot me-2"></i>AI Trip Planner</h2>
+    
+    <!-- Flash messages at the top -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} mb-4 animate__animated animate__shakeX">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form method="post" class="mb-4 animate-on-scroll" data-animation="fadeInUp">
+        <div class="form-group">
+            <label for="prompt" class="form-label">Describe your dream trip:</label>
+            <textarea name="prompt" id="prompt" class="form-control shadow-sm" rows="5" 
+                      placeholder="E.g., '2-week family vacation to Japan in spring with kids aged 8 and 12'" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary mt-3" id="submit-btn">
+            <span id="button-text">Generate Travel Plan</span>
+            <span id="spinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
+        </button>
+    </form>
+
+    {% if plan %}
+    <div class="card mt-4 animate-on-scroll" data-animation="fadeInUp">
+        <div class="card-header bg-gradient-primary text-white">
+            <h3 class="mb-0"><i class="fas fa-map-marked-alt me-2"></i>Your Personalized Travel Plan</h3>
+        </div>
+        <div class="card-body">
+            <div class="whitespace-pre-line plan-content">{{ plan }}</div>
+        </div>
+        <div class="card-footer text-end">
+            <button class="btn btn-sm btn-outline-primary" id="copy-plan">
+                <i class="fas fa-copy me-1"></i>Copy Plan
+            </button>
+            <button class="btn btn-sm btn-outline-success" id="download-plan">
+                <i class="fas fa-download me-1"></i>Download
+            </button>
+            <a href="{{ url_for('book_transport') }}" class="btn btn-sm btn-danger ms-2" id="book-trip">
+                <i class="fas fa-calendar-check me-1"></i>Book My Trip
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.whitespace-pre-line {
+    white-space: pre-line;
+}
+
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #3a7bd5 0%, #00d2ff 100%);
+}
+
+.plan-content {
+    font-size: 1.05rem;
+    line-height: 1.8;
+}
+
+.plan-content strong {
+    color: #3a7bd5;
+}
+
+.card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: none;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+textarea {
+    transition: all 0.3s ease;
+    border: 1px solid #dee2e6;
+}
+
+textarea:focus {
+    border-color: #3a7bd5;
+    box-shadow: 0 0 0 0.25rem rgba(58, 123, 213, 0.25);
+}
+
+/* New styles for Book My Trip button */
+.btn-danger {
+    background-color: #ff4444;
+    border-color: #ff4444;
+    transition: all 0.3s ease;
+}
+
+.btn-danger:hover {
+    background-color: #cc0000;
+    border-color: #cc0000;
+    transform: translateY(-2px);
+}
+
+#book-trip {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(255, 68, 68, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(255, 68, 68, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 68, 68, 0); }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Form submission animation
+    document.querySelector('form').addEventListener('submit', function() {
+        const btn = document.getElementById('submit-btn');
+        const text = document.getElementById('button-text');
+        const spinner = document.getElementById('spinner');
+        
+        btn.disabled = true;
+        text.textContent = 'Generating...';
+        spinner.classList.remove('d-none');
+        
+        // Add pulse animation while generating
+        btn.classList.add('animate__animated', 'animate__pulse', 'animate__infinite');
+    });
+    
+    // Copy plan functionality
+    if (document.getElementById('copy-plan')) {
+        document.getElementById('copy-plan').addEventListener('click', function() {
+            const planText = document.querySelector('.plan-content').innerText;
+            navigator.clipboard.writeText(planText).then(() => {
+                const originalText = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-check me-1"></i>Copied!';
+                setTimeout(() => {
+                    this.innerHTML = originalText;
+                }, 2000);
+            });
+        });
+    }
+    
+    // Download plan functionality
+    if (document.getElementById('download-plan')) {
+        document.getElementById('download-plan').addEventListener('click', function() {
+            const planText = document.querySelector('.plan-content').innerText;
+            const blob = new Blob([planText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'travel-plan.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            const originalText = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-check me-1"></i>Downloaded!';
+            setTimeout(() => {
+                this.innerHTML = originalText;
+            }, 2000);
+        });
+    }
+    
+    // Animate textarea when focused
+    const textarea = document.getElementById('prompt');
+    if (textarea) {
+        textarea.addEventListener('focus', function() {
+            this.style.transform = 'scale(1.01)';
+        });
+        
+        textarea.addEventListener('blur', function() {
+            this.style.transform = 'scale(1)';
+        });
+    }
+});
+</script>
+{% endblock %}

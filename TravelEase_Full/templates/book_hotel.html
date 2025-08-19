@@ -1,0 +1,315 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4 animate-fade-in">
+    <!-- Hero Section -->
+    <div class="text-center mb-5">
+        <h1 class="display-5 fw-bold text-primary mb-3 animate-slide-up">Find Your Perfect Stay</h1>
+        <p class="lead text-muted animate-slide-up delay-1">Discover amazing hotels at the best prices</p>
+    </div>
+    
+    <!-- Search Card -->
+    <div class="card shadow-lg mb-5 animate-slide-up delay-2">
+        <div class="card-header bg-gradient-hotel text-white py-3">
+            <h4 class="mb-0"><i class="fas fa-hotel me-2"></i>Hotel Search</h4>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Location:</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-primary text-white"><i class="fas fa-map-marker-alt"></i></span>
+                            <input type="text" class="form-control" name="location" 
+                                   value="{{ search_params.location if search_params and search_params.location else '' }}" 
+                                   required placeholder="City, area or hotel">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-bold">Check-in:</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-primary text-white"><i class="fas fa-calendar-day"></i></span>
+                            <input type="date" class="form-control" name="check_in" 
+                                   value="{{ search_params.check_in if search_params and search_params.check_in else '' }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-bold">Check-out:</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-primary text-white"><i class="fas fa-calendar-day"></i></span>
+                            <input type="date" class="form-control" name="check_out"
+                                   value="{{ search_params.check_out if search_params and search_params.check_out else '' }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-bold">Guests:</label>
+                        <select class="form-select" name="guests">
+                            {% for i in range(1, 5) %}
+                            <option value="{{ i }}" {% if search_params and search_params.guests == i|string %}selected{% endif %}>{{ i }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary btn-hotel-gradient w-100 py-2">
+                            <i class="fas fa-search me-2"></i> Search Hotels
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    {% if hotels %}
+    <div class="hotel-results animate-slide-up delay-3">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="mb-0 fw-bold">
+                <i class="fas fa-hotel text-primary me-2"></i>
+                Available Hotels in {{ search_params.location }}
+            </h4>
+            <span class="badge bg-primary rounded-pill">{{ hotels|length }} properties found</span>
+        </div>
+        
+        {% for hotel in hotels %}
+        <div class="card mb-4 shadow-sm hotel-card animate-fade-in delay-{{ loop.index + 3 }}">
+            <div class="row g-0">
+                <div class="col-md-4">
+                    <div class="hotel-image-container">
+                        <img src="{{ url_for('static', filename='images/hotel-placeholder.jpg') }}" 
+                             class="img-fluid rounded-start h-100" alt="{{ hotel.name }}">
+                        <div class="price-badge">
+                            <span class="badge bg-success">{{ hotel.price }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="card-body h-100 d-flex flex-column">
+                        <div class="mb-2">
+                            <span class="badge bg-warning text-dark me-2">
+                                <i class="fas fa-star me-1"></i> {{ hotel.rating if hotel.rating else '4.5' }}
+                            </span>
+                            {% if hotel.features %}
+                            <span class="badge bg-info text-white me-2">
+                                <i class="fas fa-wifi me-1"></i> Free WiFi
+                            </span>
+                            {% endif %}
+                            {% if hotel.pool %}
+                            <span class="badge bg-info text-white">
+                                <i class="fas fa-swimming-pool me-1"></i> Pool
+                            </span>
+                            {% endif %}
+                        </div>
+                        
+                        <h3 class="card-title fw-bold mb-2">{{ hotel.name }}</h3>
+                        <p class="card-text text-muted mb-3">
+                            <i class="fas fa-map-marker-alt text-primary me-1"></i> 
+                            {{ hotel.location if hotel.location else search_params.location }}
+                        </p>
+                        
+                        <div class="hotel-features mb-3">
+                            <div class="d-flex flex-wrap">
+                                <span class="me-3 mb-1"><i class="fas fa-bed text-primary me-1"></i> {{ hotel.room_type if hotel.room_type else 'Deluxe Room' }}</span>
+                                <span class="me-3 mb-1"><i class="fas fa-user-friends text-primary me-1"></i> {{ search_params.guests }} Guests</span>
+                                <span class="me-3 mb-1"><i class="fas fa-utensils text-primary me-1"></i> Breakfast included</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-auto">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <p class="text-muted mb-1">
+                                        <i class="fas fa-calendar-day text-primary me-1"></i> 
+                                        {{ search_params.check_in }} to {{ search_params.check_out }}
+                                    </p>
+                                </div>
+                                
+                                <!-- Booking Form -->
+                                <form method="post" class="mt-3">
+                                    <input type="hidden" name="booking_type" value="hotel">
+                                    <input type="hidden" name="service_name" value="{{ hotel.name }}">
+                                    <input type="hidden" name="price" value="{{ hotel.price|replace('₹','')|replace(',','')|replace('/night','')|trim }}">
+                                    <input type="hidden" name="from_location" value="{{ search_params.location }}">
+                                    <input type="hidden" name="to_location" value="{{ search_params.location }}">
+                                    <input type="hidden" name="departure_date" value="{{ search_params.check_in }}">
+                                    
+                                    <button type="submit" name="confirm_booking" class="btn btn-success btn-hotel-book">
+                                        <i class="fas fa-concierge-bell me-2"></i> Book Now
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% elif request.method == 'POST' %}
+    <div class="alert alert-info animate-fade-in">
+        <i class="fas fa-info-circle me-2"></i>
+        No hotels found matching your criteria. Please try different dates or location.
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    /* Animation styles */
+    .animate-fade-in {
+        animation: fadeIn 0.6s ease-in-out forwards;
+        opacity: 0;
+    }
+    
+    .animate-slide-up {
+        animation: slideUp 0.6s ease-out forwards;
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    
+    .delay-1 {
+        animation-delay: 0.1s;
+    }
+    
+    .delay-2 {
+        animation-delay: 0.2s;
+    }
+    
+    .delay-3 {
+        animation-delay: 0.3s;
+    }
+    
+    .delay-4 {
+        animation-delay: 0.4s;
+    }
+    
+    .delay-5 {
+        animation-delay: 0.5s;
+    }
+    
+    @keyframes fadeIn {
+        to { opacity: 1; }
+    }
+    
+    @keyframes slideUp {
+        to { 
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Hotel gradient theme */
+    .bg-gradient-hotel {
+        background-image: linear-gradient(to right, #0f4c75, #3282b8);
+    }
+    
+    .btn-hotel-gradient {
+        background-image: linear-gradient(to right, #0f4c75, #3282b8);
+        border: none;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-hotel-gradient:hover {
+        background-image: linear-gradient(to right, #0b3a5a, #1f6ea5);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    /* Hotel card styling */
+    .hotel-card {
+        transition: all 0.3s ease;
+        border: none;
+        overflow: hidden;
+    }
+    
+    .hotel-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+    
+    .hotel-image-container {
+        position: relative;
+        height: 100%;
+        overflow: hidden;
+    }
+    
+    .hotel-image-container img {
+        transition: transform 0.5s ease;
+        object-fit: cover;
+    }
+    
+    .hotel-card:hover .hotel-image-container img {
+        transform: scale(1.05);
+    }
+    
+    .price-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        z-index: 2;
+    }
+    
+    .price-badge .badge {
+        font-size: 1rem;
+        padding: 0.5rem 1rem;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    /* Booking button */
+    .btn-hotel-book {
+        background-image: linear-gradient(to right, #1a936f, #88d498);
+        border: none;
+        transition: all 0.3s ease;
+        padding: 0.5rem 1.5rem;
+        font-weight: 500;
+    }
+    
+    .btn-hotel-book:hover {
+        background-image: linear-gradient(to right, #14805b, #6bbd87);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .hotel-card .row {
+            flex-direction: column;
+        }
+        
+        .hotel-card .col-md-4, 
+        .hotel-card .col-md-8 {
+            width: 100%;
+        }
+        
+        .hotel-image-container {
+            height: 200px;
+        }
+    }
+</style>
+
+<script>
+    // Add animation on scroll
+    document.addEventListener('DOMContentLoaded', function() {
+        const animatedElements = document.querySelectorAll('.animate-fade-in, .animate-slide-up');
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const animationType = entry.target.classList.contains('animate-fade-in') ? 'fadeIn' : 'slideUp';
+                    entry.target.style.animation = `${animationType} 0.6s ease-out forwards`;
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+        
+        animatedElements.forEach(el => {
+            observer.observe(el);
+        });
+        
+        // Add pulse animation to search button
+        const searchBtn = document.querySelector('button[type="submit"]');
+        if (searchBtn) {
+            setTimeout(() => {
+                searchBtn.classList.add('animate-pulse');
+            }, 1000);
+        }
+    });
+</script>
+{% endblock %}
